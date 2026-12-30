@@ -1,6 +1,22 @@
 # Incident Timeline Builder
 
+**[Open the interactive demo ↗](https://tabishsyed777.github.io/incident-timeline-builder/)** · [Founder](https://tabishsyed777.github.io/incident-timeline-builder/#founder) · Python 3.12–3.13 and a browser demo
+
 Reconstruct an incident from unordered timestamped evidence. Normalize offsets to UTC, cite every event and measure elapsed time between the first and last observations.
+
+[![Incident Timeline Builder interactive website preview](preview.jpg)](https://tabishsyed777.github.io/incident-timeline-builder/)
+
+## Try it in a minute
+
+Open **Atlas** and switch between **Source order** and **Timeline**. The restoration record appears first in the file but last by time. Expand it to see its citation. The browser uses six fictional incidents. The Python CLI also builds and queries snapshots.
+
+## Run the website locally
+
+From the repository root, run the command below and open [localhost:8000](http://localhost:8000/). The demo runs in the browser without accounts, API keys or a build step.
+
+```sh
+python3 -m http.server 8000 --bind 127.0.0.1 --directory docs
+```
 
 ## Quick start
 
@@ -26,55 +42,10 @@ Events must already be assigned an incident ID. Equal timestamps are ordered by 
 
 See [QA.md](QA.md) for measured results, review status and release limits.
 
----
+## Website files and publishing
 
-## Architecture & Repository Map
+[data/source.json](data/source.json) supplies the embedded records. [core.py](core.py) exposes the command line and [QA.md](QA.md) documents verification. [docs/index.html](docs/index.html) contains the page, [demo.js](docs/demo.js) runs the example and [style.css](docs/style.css) defines its layout. The founder portrait is stored locally in [founder.jpg](docs/founder.jpg).
 
-```mermaid
-flowchart TD
-    root["incident-timeline-builder"]
-    root --> n0["qa/ (10 files): Project file"]
-    root --> n1["data/ (1 files): Datasets"]
-    root --> n2["common.py: Python source module"]
-    root --> n3["core.py: Core logic"]
-    root --> n4["domain.py: Python source module"]
-    root --> n5["evaluate.py: Python source module"]
-    root --> tests["Tests & Verification"]
-```
+GitHub Pages serves `main` from `/docs`. When changing the sample data, update the embedded demo and compare its output with the Python example before publishing.
 
-## Project Overview
-
-| Attribute | Details |
-| --- | --- |
-| **Repository** | `incident-timeline-builder` |
-| **Status** | Active repository |
-| **Files (tracked scope)** | 23 |
-| **Primary Languages** | Python (8) |
-| **Tests** | Included |
-| **CI / Workflows** | Not configured |
-| **License** | Not specified |
-
-## Repository Structure
-
-| Path | Type | Files | Purpose |
-| --- | --- | ---: | --- |
-| `data/` | Directory | 1 | Datasets and sample data |
-| `qa/` | Directory | 10 | Project directory |
-| `.gitignore` | File | 1 | Git ignore rules |
-| `common.py` | File | 1 | Python source module |
-| `core.py` | File | 1 | Core logic and utilities |
-| `domain.py` | File | 1 | Python source module |
-| `evaluate.py` | File | 1 | Python source module |
-| `extra_checks.py` | File | 1 | Python source module |
-| `INTERVAL-REPAIR.md` | File | 1 | Documentation |
-| `QA.md` | File | 1 | Documentation |
-| `README.md` | File | 1 | Project documentation |
-| `test_app.py` | File | 1 | Automated test module |
-| `test_domain.py` | File | 1 | Automated test module |
-| `test_interval.py` | File | 1 | Automated test module |
-
-## Quick Reference Commands
-
-| Task | Command |
-| --- | --- |
-| **Run tests** | `python3 -m unittest discover -p 'test*.py'` |
+**Tabish Syed** · AI Agent Architect · [LinkedIn](https://www.linkedin.com/in/tabish-syed-52970325b/) · [Email](mailto:tabishsyed05@gmail.com)
