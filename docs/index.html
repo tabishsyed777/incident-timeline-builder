@@ -3,37 +3,230 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Incident Timeline Builder · Incident review  /  Fictional cases</title>
-<meta name="description" content="A recovery log arrives before the failure report. Reconstruct what happened by sorting the timestamps, measuring elapsed time and checking each source.">
+<title>Incident Timeline Builder · Forensic Log Ordering &amp; UTC Normalizer</title>
+<meta name="description" content="Reconstruct outages from unordered timestamped evidence. Normalize timezone offsets to UTC, cite every event, run deterministic timeline queries, and export SHA-256 verified snapshots.">
 <link rel="canonical" href="https://tabishsyed777.github.io/incident-timeline-builder/">
 <link rel="stylesheet" href="style.css">
 <script defer src="demo.js"></script>
 </head>
 <body>
-<header><div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="var(--accent)"/><path d="M10 9V31M16 10H30M16 20H24M16 30H28" fill="none" stroke="var(--on)" stroke-width="2.4" stroke-linecap="round"/></svg>Incident Timeline Builder</div>
-<nav><a href="#guide">How it works</a><a href="#founder">Founder</a><a href="https://github.com/tabishsyed777/incident-timeline-builder">GitHub ↗</a></nav></header>
-<main>
-<section class="hero">
-<div><div class="label">Incident review  /  Fictional cases</div><h1>Put the outage <em>in order.</em></h1><p class="lead">A recovery log arrives before the failure report. Reconstruct what happened by sorting the timestamps, measuring elapsed time and checking each source.</p>
-<a class="action" href="#demo">Inspect the timeline ↓</a></div>
-<div class="panel" id="demo"><div class="row"><label class="label" for="case">Incident file</label><select id="case"></select></div>
-<div class="result" id="duration" role="status"></div>
-<div class="buttons"><button id="time">Timeline</button><button id="source">Source order</button></div>
-<div id="events"></div><p>Open a row to inspect its source.</p></div>
-</section>
-<section id="guide" class="guide" aria-label="How it works"><article><div class="label">01 / Explore</div><h2>Choose an incident</h2><p>Explore six fictional cases. Atlas begins with a stalled queue. Birch begins with an expired cache.</p></article>
-<article><div class="label">02 / Compare</div><h2>Compare the orders</h2><p>Source order lists records as stored in the file. Timeline order sorts by timestamp and displays UTC.</p></article>
-<article><div class="label">03 / Interpret</div><h2>Follow the citation</h2><p>Open any event to see its original timestamp and source location. The elapsed time spans the first and last observations.</p></article>
-</section>
-<section id="founder" aria-labelledby="founder-name">
-<img src="founder.jpg" width="138" height="138" loading="lazy" alt="Tabish Syed">
-<div><small>About the founder</small><h2 id="founder-name">Tabish Syed</h2>
-AI Agent Architect<br>Founder of Incident Timeline Builder<br>
-<a class="mail" href="mailto:tabishsyed05@gmail.com?subject=Incident%20Timeline%20Builder%20enquiry">Get in touch ↗</a></div>
-<address><a href="tel:+917875012501"><b><svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M6 3H3C2 13 11 22 21 21V16L16 14L13 16Q9 14 8 11L10 8L8 3Z"/></svg>Phone</b>+91 78750 12501</a>
-<a href="mailto:tabishsyed05@gmail.com"><b><svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M2 5H22V19H2ZM2 5L12 13L22 5"/></svg>Email</b>tabishsyed05@gmail.com</a>
-<a href="https://www.linkedin.com/in/tabish-syed-52970325b/"><b><svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 9V20M4 4V5M10 20V9M10 14C10 7 20 7 20 14V20"/></svg>LinkedIn</b>tabish-syed-52970325b</a>
-</address></section>
+<header class="site-header">
+  <div class="container">
+    <a class="brand" href="#top" aria-label="Incident Timeline Builder home">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="var(--accent)"/><path d="M10 9V31M16 10H30M16 20H24M16 30H28" fill="none" stroke="var(--on)" stroke-width="2.4" stroke-linecap="round"/></svg>
+      <span>Incident Timeline Builder</span>
+    </a>
+    <nav class="site-nav" aria-label="Primary">
+      <a href="#workbench">Workbench</a>
+      <a href="#qa">QA Results</a>
+      <a href="#how">How it works</a>
+      <a href="#cli">CLI &amp; Schema</a>
+      <a href="#founder">Founder</a>
+      <a class="nav-cta" href="https://github.com/tabishsyed777/incident-timeline-builder">GitHub ↗</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top" class="container">
+  <section class="hero">
+    <div>
+      <div class="label">Incident Review · Deterministic QA · Python 3.12–3.13</div>
+      <h1>Put the outage <em>in order.</em></h1>
+      <p class="lead">A recovery log arrives before the failure alert. Incident Timeline Builder ingests unordered timestamped records, normalizes every timezone offset to UTC, answers structured timeline questions with exact citations, and stores atomic SHA-256-verified snapshots.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#workbench">Inspect timelines ↓</a>
+        <a class="btn" href="#qa">View QA benchmarks</a>
+      </div>
+      <div class="kpi-strip">
+        <div class="kpi"><b>1.000</b><small>Golden accuracy (30 cases)</small></div>
+        <div class="kpi"><b>16.4 ms</b><small>p95 latency (50 concurrent)</small></div>
+        <div class="kpi"><b>1,818</b><small>Expanded scale test (1.2 ms p95)</small></div>
+        <div class="kpi"><b>0 deps</b><small>Offline Python stdlib</small></div>
+      </div>
+    </div>
+    <figure class="media-card">
+      <img src="images/hero-illustration.jpg" width="1280" height="720" alt="Unordered tilted log cards on the left snapping via cobalt threads onto a crisp horizontal UTC timeline spine on the right with citation pins and elapsed bracket">
+      <figcaption><span>Unordered source logs → verified UTC timeline</span><span class="pill">SHA-256 snapshot</span></figcaption>
+    </figure>
+  </section>
+
+  <!-- Interactive Timeline & Query Workbench -->
+  <section id="workbench" class="section" aria-labelledby="workbench-title">
+    <div class="section-head">
+      <div>
+        <div class="label">01 / Interactive Workbench</div>
+        <h2 id="workbench-title">Explore incidents, run queries &amp; normalize offsets</h2>
+        <p>Inspect all six fictional incidents from <code>data/source.json</code>, ask natural queries matching <code>domain.py</code>, or append a timestamped event with a non-UTC offset (like <code>+05:30</code>) to see automatic UTC normalization.</p>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn btn-sm" id="exportSnapshot">Download JSON snapshot</button>
+        <button type="button" class="btn btn-sm" id="resetData">Reset corpus</button>
+      </div>
+    </div>
+
+    <div class="workbench-grid">
+      <div class="panel">
+        <div class="row">
+          <div>
+            <label class="label" for="caseSelect">Incident file</label>
+            <div style="margin-top:6px"><select id="caseSelect"></select></div>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-sm" id="btnTimeline" aria-pressed="true">Timeline (UTC)</button>
+            <button type="button" class="btn btn-sm" id="btnSource" aria-pressed="false">Source order</button>
+          </div>
+        </div>
+
+        <div class="result-box" id="durationBox" role="status" aria-live="polite"></div>
+
+        <div class="spine-wrap" aria-label="Proportional UTC timeline">
+          <div class="spine-track" id="spineTrack"></div>
+        </div>
+
+        <div class="events-list" id="eventsList"></div>
+        <p style="font-size:12.5px;margin-top:10px">Click any event row to expand its citation ID, JSON pointer source path, and raw ISO-8601 timestamp.</p>
+      </div>
+
+      <div class="panel">
+        <div class="label">Ask the offline query engine</div>
+        <h3 style="margin:6px 0 8px">Run structured questions</h3>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <input id="queryInput" type="text" value="Timeline for atlas" style="flex:1;min-width:180px" aria-label="Incident query">
+          <button type="button" class="btn btn-primary btn-sm" id="runQuery">Run</button>
+        </div>
+        <div class="btn-row" style="margin-top:10px">
+          <button type="button" class="btn btn-sm" data-q="First event for atlas">First event</button>
+          <button type="button" class="btn btn-sm" data-q="Last event for atlas">Last event</button>
+          <button type="button" class="btn btn-sm" data-q="Elapsed time for atlas">Elapsed time</button>
+          <button type="button" class="btn btn-sm" data-q="Elapsed time from queue stalled to recovery started for atlas">Named interval</button>
+          <button type="button" class="btn btn-sm" data-q="Who caused atlas?">Unsupported</button>
+        </div>
+        <pre id="queryOutput" style="margin:12px 0 0;background:var(--paper-2);border:1px solid var(--edge);border-radius:12px;padding:12px;font-size:12px;overflow-x:auto;color:var(--fg)"></pre>
+
+        <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--edge)">
+          <div class="label">Add event with timezone offset</div>
+          <form id="eventForm" class="form-grid">
+            <div><label for="evEvent">Event label</label><input id="evEvent" type="text" placeholder="alert cleared" required></div>
+            <div><label for="evSource">Source locator</label><input id="evSource" type="text" value="ops-log.json#/live" required></div>
+            <div class="full"><label for="evTime">ISO-8601 timestamp (must include offset)</label><input id="evTime" type="text" value="2025-05-01T14:42:00+05:30" required></div>
+            <div class="full"><button type="submit" class="btn btn-sm" style="width:100%">Normalize to UTC &amp; append to selected incident</button></div>
+          </form>
+          <p id="evError" style="color:var(--accent);font-size:12.5px;margin-top:6px" role="alert"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- QA Results -->
+  <section id="qa" class="section" aria-labelledby="qa-title">
+    <div class="section-head">
+      <div>
+        <div class="label">02 / Verified Quality Gates</div>
+        <h2 id="qa-title">Measured results from <code>QA.md</code></h2>
+        <p>All automated gates passed on Python 3.12 and 3.13. Independent human spot-check of real-world corpora remains transparently marked pending.</p>
+      </div>
+      <span class="pill pill-warn">Pending human review</span>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Gate</th><th>Check</th><th>Status</th><th>Measured evidence</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>C</td><td>Golden answer accuracy (≥ 0.85)</td><td><span class="pill pill-ok">PASS</span></td><td><code>1.000</code> over 30 cases</td></tr>
+          <tr><td>C</td><td>Evidence Recall@5 &amp; exact citations</td><td><span class="pill pill-ok">PASS</span></td><td><code>1.000</code> and <code>1.000</code></td></tr>
+          <tr><td>C</td><td>Refusal accuracy on unsupported queries</td><td><span class="pill pill-ok">PASS</span></td><td><code>1.000</code> returns <code>insufficient_evidence</code></td></tr>
+          <tr><td>D</td><td>50 concurrent reads latency</td><td><span class="pill pill-ok">PASS</span></td><td>p50 <code>6.7 ms</code>, p95 <code>16.4 ms</code>, accuracy <code>1.000</code></td></tr>
+          <tr><td>Ext</td><td>Expanded scale (1,818 records)</td><td><span class="pill pill-ok">PASS</span></td><td><code>100.0%</code> exact, sequential p95 <code>1.2 ms</code></td></tr>
+          <tr><td>D</td><td>Independent human spot-check (≥ 10)</td><td><span class="pill pill-warn">PENDING</span></td><td>Review first 10 outputs in <code>qa/results.json</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- How It Works -->
+  <section id="how" class="section" aria-labelledby="how-title">
+    <div class="section-head">
+      <div>
+        <div class="label">03 / Architecture</div>
+        <h2 id="how-title">Atomic snapshots &amp; deterministic synthesis</h2>
+      </div>
+    </div>
+    <div class="grid-3">
+      <article class="card">
+        <span class="pill">Step 01</span>
+        <h3>Strict ingestion &amp; validation</h3>
+        <p>Every record requires unique <code>id</code>, <code>source</code>, <code>incident</code>, timezone-aware ISO-8601 <code>time</code>, and <code>event</code> fields. Size limits and duplicate checks fail fast with clear errors.</p>
+      </article>
+      <article class="card">
+        <span class="pill">Step 02</span>
+        <h3>Atomic SHA-256 snapshots</h3>
+        <p><code>core.py build</code> writes to a temporary file, calls <code>fsync()</code>, and atomically replaces the target via <code>os.replace()</code>. Readers verify schema version and SHA-256 digest before answering.</p>
+      </article>
+      <article class="card">
+        <span class="pill">Step 03</span>
+        <h3>UTC sorting &amp; exact citations</h3>
+        <p>Timestamps normalize to UTC and ties break deterministically by evidence <code>id</code>. Unsupported questions return <code>insufficient_evidence</code> rather than guessing.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- CLI & Schema -->
+  <section id="cli" class="section" aria-labelledby="cli-title">
+    <div class="section-head">
+      <div>
+        <div class="label">04 / CLI &amp; Schema</div>
+        <h2 id="cli-title">Run locally with Python 3.12–3.13</h2>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="code-card">
+        <div class="code-head"><span>Quick start commands</span><button type="button" class="copy-btn" data-copy="itb-cmd">Copy</button></div>
+        <pre id="itb-cmd">python3 core.py ask 'Timeline for atlas'
+python3 core.py build data/source.json snapshot.json
+python3 core.py ask 'First event for atlas' --snapshot snapshot.json
+python3 -m unittest discover -v
+python3 evaluate.py</pre>
+      </div>
+      <div class="code-card">
+        <div class="code-head"><span>Example evidence record</span><button type="button" class="copy-btn" data-copy="itb-schema">Copy</button></div>
+        <pre id="itb-schema">{
+  "id": "atlas-2",
+  "source": "source.json#/0",
+  "incident": "atlas",
+  "time": "2025-05-01T09:20:00+00:00",
+  "event": "service restored"
+}</pre>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="faq-title">
+    <div class="section-head"><div><div class="label">05 / Scope &amp; FAQ</div><h2 id="faq-title">Important boundaries</h2></div></div>
+    <div class="faq">
+      <details><summary>Does elapsed time measure true service downtime or root cause?</summary><p>No. Elapsed time measures strictly the observation window between the first and last recorded events (or two named events). It does not establish customer downtime or causality.</p></details>
+      <details><summary>How are equal timestamps ordered?</summary><p>Records sharing the exact same UTC instant are sorted lexicographically by their unique citation <code>id</code> so outputs remain deterministic across runs.</p></details>
+      <details><summary>Are any external LLM or cloud APIs used?</summary><p>None. All ingestion, snapshot hashing, retrieval, and synthesis run completely offline using only the Python standard library.</p></details>
+    </div>
+  </section>
+
+  <section id="founder" aria-labelledby="founder-name">
+    <img src="founder.jpg" width="138" height="138" loading="lazy" alt="Tabish Syed">
+    <div><small>About the founder</small><h2 id="founder-name">Tabish Syed</h2>
+    AI Agent Architect<br>Founder of Incident Timeline Builder<br>
+    <a class="mail" href="mailto:tabishsyed05@gmail.com?subject=Incident%20Timeline%20Builder%20enquiry">Get in touch ↗</a></div>
+    <address><a href="tel:+917875012501"><b><svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M6 3H3C2 13 11 22 21 21V16L16 14L13 16Q9 14 8 11L10 8L8 3Z"/></svg>Phone</b>+91 78750 12501</a>
+    <a href="mailto:tabishsyed05@gmail.com"><b><svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M2 5H22V19H2ZM2 5L12 13L22 5"/></svg>Email</b>tabishsyed05@gmail.com</a>
+    <a href="https://www.linkedin.com/in/tabish-syed-52970325b/"><b><svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 9V20M4 4V5M10 20V9M10 14C10 7 20 7 20 14V20"/></svg>LinkedIn</b>tabish-syed-52970325b</a>
+    </address>
+  </section>
 </main>
-<footer><span>Incident Timeline Builder · Tabish Syed</span><a href="https://github.com/tabishsyed777/incident-timeline-builder#readme">Documentation ↗</a></footer>
-</body></html>
+<footer class="site-footer">
+  <div class="container">
+    <span>Incident Timeline Builder · Tabish Syed</span>
+    <a href="https://github.com/tabishsyed777/incident-timeline-builder#readme">Documentation ↗</a>
+  </div>
+</footer>
+</body>
+</html>
